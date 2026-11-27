@@ -108,6 +108,9 @@ abstract class Content {
                trigger_error ('Primary key with multiple columns in table '.$table,E_USER_WARNING);
             
             $primary_key = $primary_key->current();
+            if ($primary_key instanceof \ArrayObject) {
+                $primary_key = $primary_key->getArrayCopy();
+            }
             if(!is_array($primary_key)) {
                 $primary_key=array();
             }

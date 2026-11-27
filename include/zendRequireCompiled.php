@@ -6138,7 +6138,7 @@ abstract class AbstractAdapter implements StorageInterface, EventsCapableInterfa
     public function hasPlugin(Plugin\PluginInterface $plugin)
     {
         $registry = $this->getPluginRegistry();
-        return $registry->contains($plugin);
+        return $registry->offsetExists($plugin);
     }
 
     /**
@@ -6152,7 +6152,7 @@ abstract class AbstractAdapter implements StorageInterface, EventsCapableInterfa
     public function addPlugin(Plugin\PluginInterface $plugin, $priority = 1)
     {
         $registry = $this->getPluginRegistry();
-        if ($registry->contains($plugin)) {
+        if ($registry->offsetExists($plugin)) {
             throw new Exception\LogicException(sprintf(
                 'Plugin of type "%s" already registered',
                 get_class($plugin)
@@ -6160,7 +6160,7 @@ abstract class AbstractAdapter implements StorageInterface, EventsCapableInterfa
         }
 
         $plugin->attach($this->getEventManager(), $priority);
-        $registry->attach($plugin);
+        $registry->offsetSet($plugin);
 
         return $this;
     }
@@ -6175,9 +6175,9 @@ abstract class AbstractAdapter implements StorageInterface, EventsCapableInterfa
     public function removePlugin(Plugin\PluginInterface $plugin)
     {
         $registry = $this->getPluginRegistry();
-        if ($registry->contains($plugin)) {
+        if ($registry->offsetExists($plugin)) {
             $plugin->detach($this->getEventManager());
-            $registry->detach($plugin);
+            $registry->offsetUnset($plugin);
         }
         return $this;
     }
@@ -12059,8 +12059,8 @@ use Serializable;
  */
 class SplPriorityQueue extends \SplPriorityQueue implements Serializable
 {
-    public function __serialize() {$this->serialize();}
-    public function __unserialize($data) {$this->unserialize($data);}
+    public function __serialize(): array {$clone = clone $this; $clone->setExtractFlags(self::EXTR_BOTH); $data = []; foreach ($clone as $item) { $data[] = $item; } return $data;}
+    public function __unserialize(array $data): void {foreach ($data as $item) { $this->insert($item['data'], $item['priority']); }}
     /**
      * @var int Seed used to ensure queue order for items of the same priority
      */
